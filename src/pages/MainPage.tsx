@@ -1,6 +1,7 @@
 // 主应用页面
 
 import { useState, useEffect, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { Sidebar } from '@/components/tasks/Sidebar';
@@ -10,6 +11,7 @@ import { TaskCategoryGroup } from '@/components/tasks/TaskCategoryGroup';
 import { TaskEditDialog } from '@/components/tasks/TaskEditDialog';
 import { CompletedSection } from '@/components/tasks/CompletedSection';
 import { FilterBar } from '@/components/tasks/FilterBar';
+import { CharacterCard } from '@/components/character/CharacterCard';
 import { Button } from '@/components/ui/button';
 import { Menu } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
@@ -21,11 +23,20 @@ import {
   toggleTaskComplete,
   getTaskStats,
 } from '@/db/taskApi';
+import {
+  getCharacter,
+  getAttributeDisplays,
+  getAttributeAllocations,
+  addAttributePoints,
+  recordDailyCompletion,
+} from '@/db/characterApi';
 import type { Task, TaskCategory, TaskPriority, CreateTaskInput } from '@/types/task';
+import type { Character, AttributeDisplay, AttributeAllocation } from '@/types/character';
 
 export default function MainPage() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const navigate = useNavigate();
 
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
@@ -36,25 +47,49 @@ export default function MainPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [deletedTask, setDeletedTask] = useState<{ task: Task; timeoutId: NodeJS.Timeout } | null>(null);
 
-  // 加载任务
+  // 角色系统状态
+  const [character, setCharacter] = useState<Character | null>(null);
+  const [attributes, setAttributes] = useState<AttributeDisplay[]>([]);
+  const [allocations, setAllocations] = useState<AttributeAllocation[]>([]);
+
+  // 加载任务和角色数据
   useEffect(() => {
     if (user) {
-      loadTasks();
+      loadData();
     }
   }, [user]);
 
-  const loadTasks = async () => {
+  const loadData = async () => {
     if (!user) return;
     
     try {
       setLoading(true);
+      
+      // 加载角色信息
+      const characterData = await getCharacter(user.id);
+      if (!characterData) {
+        // 如果没有角色，跳转到创建角色页面
+        navigate('/character/create');
+        return;
+      }
+      setCharacter(characterData);
+
+      // 加载属性
+      const attributesData = await getAttributeDisplays(characterData.id);
+      setAttributes(attributesData);
+
+      // 加载属性分配设置
+      const allocationsData = await getAttributeAllocations(characterData.id);
+      setAllocations(allocationsData);
+
+      // 加载任务
       const data = await getTasks(user.id);
       setTasks(data);
     } catch (error) {
-      console.error('加载任务失败:', error);
+      console.error('加载数据失败:', error);
       toast({
         title: '加载失败',
-        description: '无法加载任务列表',
+        description: '无法加载数据',
         variant: 'destructive',
       });
     } finally {
@@ -164,9 +199,67 @@ export default function MainPage() {
 
   // 切换任务完成状态
   const handleToggleComplete = async (taskId: string, isCompleted: boolean) => {
+    if (!user || !character) return;
+
     try {
+      // 如果是完成任务，先检查属性分配设置
+      if (isCompleted) {
+        const task = tasks.find((t) => t.id === taskId);
+        if (task && task.category !== 'other') {
+          // 检查是否已设置该分类的属性分配
+          const hasAllocation = allocations.some((a) => a.category === task.category);
+          
+          if (!hasAllocation) {
+            const categoryLabels = {
+              personal: '个人',
+              work: '工作',
+              side_project: '副业',
+            };
+            toast({
+              title: '请先设置属性分配',
+              description: `完成${categoryLabels[task.category as keyof typeof categoryLabels]}任务前，请先在角色页面设置属性分配比例`,
+              variant: 'destructive',
+            });
+            return;
+          }
+        }
+      }
+
       const updatedTask = await toggleTaskComplete(taskId, isCompleted);
       setTasks(tasks.map((t) => (t.id === taskId ? updatedTask : t)));
+
+      // 如果是完成任务，增加属性点
+      if (isCompleted) {
+        const task = tasks.find((t) => t.id === taskId);
+        if (task && task.category !== 'other') {
+          try {
+            // 增加属性点
+            await addAttributePoints(character.id, task.category);
+
+            // 记录每日完成
+            await recordDailyCompletion(character.id, new Date().toISOString().split('T')[0]);
+
+            // 重新加载角色数据
+            const updatedCharacter = await getCharacter(user.id);
+            if (updatedCharacter) setCharacter(updatedCharacter);
+
+            const updatedAttributes = await getAttributeDisplays(character.id);
+            setAttributes(updatedAttributes);
+
+            toast({
+              title: '任务完成！',
+              description: '获得1个属性点 ✨',
+            });
+          } catch (error) {
+            console.error('增加属性点失败:', error);
+            toast({
+              title: '属性增加失败',
+              description: error instanceof Error ? error.message : '未知错误',
+              variant: 'destructive',
+            });
+          }
+        }
+      }
     } catch (error) {
       console.error('更新任务状态失败:', error);
       toast({
@@ -293,7 +386,14 @@ export default function MainPage() {
 
       {/* 主内容区 */}
       <div className="flex-1 overflow-auto">
-        <div className="max-w-4xl mx-auto p-6 lg:p-8">
+        <div className="max-w-6xl mx-auto p-6 lg:p-8">
+          {/* 角色信息卡片 - 仅在全部任务视图显示 */}
+          {currentCategory === 'all' && character && (
+            <div className="mb-6">
+              <CharacterCard character={character} attributes={attributes} />
+            </div>
+          )}
+
           <div className="mb-6">
             <h2 className="text-2xl font-bold text-foreground mb-2">
               {currentCategory === 'all'

@@ -1,6 +1,7 @@
 // 侧边栏组件
 
 import { useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -13,6 +14,7 @@ import {
   Briefcase,
   Lightbulb,
   MoreHorizontal,
+  UserCircle,
   LogOut,
   ChevronLeft,
   ChevronRight,
@@ -49,6 +51,7 @@ export function Sidebar({
   onToggleCollapse,
 }: SidebarProps) {
   const { profile, signOut } = useAuth();
+  const navigate = useNavigate();
 
   const handleSignOut = async () => {
     try {
@@ -128,7 +131,7 @@ export function Sidebar({
       </ScrollArea>
 
       {/* 底部用户信息 */}
-      <div className="p-4 border-t border-sidebar-border">
+      <div className="p-4 border-t border-sidebar-border space-y-2">
         {!collapsed && (
           <>
             <div className="mb-3">
@@ -142,6 +145,20 @@ export function Sidebar({
             <Separator className="mb-3" />
           </>
         )}
+        
+        {/* 角色信息按钮 */}
+        <Button
+          variant="ghost"
+          className={`w-full ${
+            collapsed ? 'px-2' : 'justify-start'
+          } text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground`}
+          onClick={() => navigate('/character')}
+        >
+          <UserCircle className={`${collapsed ? 'w-5 h-5' : 'w-4 h-4 mr-2'} shrink-0`} />
+          {!collapsed && <span>角色信息</span>}
+        </Button>
+
+        {/* 退出登录按钮 */}
         <Button
           variant="ghost"
           className={`w-full ${
