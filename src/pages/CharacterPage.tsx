@@ -5,9 +5,10 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { CharacterCard } from '@/components/character/CharacterCard';
+import { CharacterEditDialog } from '@/components/character/CharacterEditDialog';
 import { AttributeAllocationDialog } from '@/components/character/AttributeAllocationDialog';
 import { useToast } from '@/hooks/use-toast';
-import { ArrowLeft, Settings } from 'lucide-react';
+import { ArrowLeft, Settings, Edit } from 'lucide-react';
 import type { Character, AttributeDisplay, AttributeAllocation } from '@/types/character';
 import type { TaskCategory } from '@/types/task';
 import {
@@ -24,6 +25,7 @@ export function CharacterPage() {
   const [character, setCharacter] = useState<Character | null>(null);
   const [attributes, setAttributes] = useState<AttributeDisplay[]>([]);
   const [allocations, setAllocations] = useState<AttributeAllocation[]>([]);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [allocationDialogOpen, setAllocationDialogOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<TaskCategory>('personal');
 
@@ -94,7 +96,10 @@ export function CharacterPage() {
             返回
           </Button>
           <h1 className="text-2xl font-bold">角色信息</h1>
-          <div className="w-20" />
+          <Button variant="outline" onClick={() => setEditDialogOpen(true)}>
+            <Edit className="w-4 h-4 mr-2" />
+            编辑
+          </Button>
         </div>
 
         {/* 角色卡片 */}
@@ -103,8 +108,11 @@ export function CharacterPage() {
         {/* 属性分配设置 */}
         <div className="space-y-4">
           <h2 className="text-xl font-semibold">属性分配设置</h2>
+          <p className="text-sm text-muted-foreground">
+            完成不同分类的任务时，1个属性点将按以下比例分配到各属性
+          </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {(['personal', 'work', 'side_project'] as TaskCategory[]).map((category) => {
+            {(['personal', 'work', 'side_project', 'other'] as TaskCategory[]).map((category) => {
               const allocation = allocations.find((a) => a.category === category);
               return (
                 <div
@@ -154,6 +162,16 @@ export function CharacterPage() {
           </div>
         </div>
       </div>
+
+      {/* 角色编辑对话框 */}
+      {character && (
+        <CharacterEditDialog
+          open={editDialogOpen}
+          onOpenChange={setEditDialogOpen}
+          character={character}
+          onSuccess={loadData}
+        />
+      )}
 
       {/* 属性分配对话框 */}
       {character && (

@@ -205,7 +205,7 @@ export default function MainPage() {
       // 如果是完成任务，先检查属性分配设置
       if (isCompleted) {
         const task = tasks.find((t) => t.id === taskId);
-        if (task && task.category !== 'other') {
+        if (task) {
           // 检查是否已设置该分类的属性分配
           const hasAllocation = allocations.some((a) => a.category === task.category);
           
@@ -214,10 +214,11 @@ export default function MainPage() {
               personal: '个人',
               work: '工作',
               side_project: '副业',
+              other: '其他',
             };
             toast({
               title: '请先设置属性分配',
-              description: `完成${categoryLabels[task.category as keyof typeof categoryLabels]}任务前，请先在角色页面设置属性分配比例`,
+              description: `完成${categoryLabels[task.category]}任务前，请先在角色页面设置属性分配比例`,
               variant: 'destructive',
             });
             return;
@@ -231,7 +232,7 @@ export default function MainPage() {
       // 如果是完成任务，增加属性点
       if (isCompleted) {
         const task = tasks.find((t) => t.id === taskId);
-        if (task && task.category !== 'other') {
+        if (task) {
           try {
             // 增加属性点
             await addAttributePoints(character.id, task.category);
