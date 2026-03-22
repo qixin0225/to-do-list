@@ -1,0 +1,194 @@
+/* stylelint-disable */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here.
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    --radius: 0.5rem;
+    --background: 0 0% 100%;
+    --foreground: 215 25% 27%;
+    --card: 0 0% 100%;
+    --card-foreground: 215 25% 27%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 215 25% 27%;
+    /* 主色调：蓝色 */
+    --primary: 217 91% 60%;
+    --primary-foreground: 0 0% 100%;
+    /* 成功色：绿色 */
+    --success: 142 76% 36%;
+    --success-foreground: 0 0% 100%;
+    /* 警告色：黄色（用于次优先级） */
+    --warning: 45 93% 47%;
+    --warning-foreground: 0 0% 0%;
+    /* 辅助色 */
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 217 91% 60%;
+    /* 柔和色（用于不做也行优先级） */
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
+    /* 强调色 */
+    --accent: 210 40% 96%;
+    --accent-foreground: 217 91% 60%;
+    /* 破坏性色：红色（用于优先级和删除） */
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 215 58% 40%;
+    /* 图表颜色 */
+    --chart-1: 215 58% 40%;
+    --chart-2: 165 100% 39%;
+    --chart-3: 36 100% 50%;
+    --chart-4: 280 65% 60%;
+    --chart-5: 340 75% 55%;
+    /* 侧边栏颜色 */
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 222 47% 11%;
+    --sidebar-primary: 217 91% 60%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 210 40% 96%;
+    --sidebar-accent-foreground: 217 91% 60%;
+    --sidebar-border: 214 32% 91%;
+    --sidebar-ring: 217 91% 60%;
+  }
+
+  .dark {
+    --background: 222 47% 11%;
+    --foreground: 0 0% 95%;
+    --card: 222 47% 14%;
+    --card-foreground: 0 0% 95%;
+    --popover: 222 47% 14%;
+    --popover-foreground: 0 0% 95%;
+    --primary: 217 91% 60%;
+    --primary-foreground: 0 0% 100%;
+    --success: 142 76% 36%;
+    --success-foreground: 0 0% 100%;
+    --warning: 45 93% 47%;
+    --warning-foreground: 0 0% 0%;
+    --secondary: 217 33% 17%;
+    --secondary-foreground: 0 0% 95%;
+    --muted: 217 33% 17%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 217 33% 17%;
+    --accent-foreground: 0 0% 95%;
+    --destructive: 0 63% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 215 25% 20%;
+    --input: 215 25% 20%;
+    --ring: 215 58% 50%;
+    --chart-1: 217 91% 60%;
+    --chart-2: 142 76% 36%;
+    --chart-3: 45 93% 47%;
+    --chart-4: 280 65% 60%;
+    --chart-5: 340 75% 55%;
+    --sidebar-background: 222 47% 14%;
+    --sidebar-foreground: 0 0% 95%;
+    --sidebar-primary: 217 91% 60%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 217 33% 17%;
+    --sidebar-accent-foreground: 0 0% 95%;
+    --sidebar-border: 217 33% 17%;
+    --sidebar-ring: 217 91% 60%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+@layer utilities {
+  /* 磨砂玻璃效果 */
+  .glass-effect {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  .dark .glass-effect {
+    background: rgba(30, 30, 30, 0.7);
+  }
+
+  /* 高光边缘 */
+  .glass-border {
+    border-top: 1px solid rgba(255, 255, 255, 0.3);
+    border-left: 1px solid rgba(255, 255, 255, 0.3);
+  }
+
+  .dark .glass-border {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  /* 任务完成动画 */
+  @keyframes checkmark-draw {
+    0% {
+      stroke-dashoffset: 100;
+    }
+    100% {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .checkmark-animate {
+    animation: checkmark-draw 0.3s ease-out forwards;
+  }
+
+  /* 淡入淡出效果 */
+  @keyframes fade-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0.5;
+    }
+  }
+
+  .fade-completed {
+    animation: fade-out 0.3s ease-out forwards;
+  }
+
+  /* 滑出动画 */
+  @keyframes slide-out {
+    from {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    to {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+  }
+
+  .slide-out-animate {
+    animation: slide-out 0.3s ease-out forwards;
+  }
+
+  /* 悬停上浮效果 */
+  .hover-lift {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .hover-lift:hover {
+    transform: translateY(-2px);
+  }
+
+  /* 外发光效果 */
+  .glow-primary {
+    box-shadow: 0 0 20px rgba(32, 178, 170, 0.4);
+  }
+
+  .glow-destructive {
+    box-shadow: 0 0 20px rgba(220, 38, 38, 0.4);
+  }
+}
