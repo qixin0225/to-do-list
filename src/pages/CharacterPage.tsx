@@ -33,6 +33,14 @@ export function CharacterPage() {
     loadData();
   }, [user]);
 
+  // 根据角色性别设置主题色
+  useEffect(() => {
+    if (character) {
+      const root = document.documentElement;
+      root.setAttribute('data-gender', character.gender);
+    }
+  }, [character]);
+
   const loadData = async () => {
     if (!user) return;
 

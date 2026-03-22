@@ -16,7 +16,7 @@ All colors MUST be HSL.
     --card-foreground: 215 25% 27%;
     --popover: 0 0% 100%;
     --popover-foreground: 215 25% 27%;
-    /* 主色调：蓝色 */
+    /* 主色调：蓝色（男性默认） */
     --primary: 217 91% 60%;
     --primary-foreground: 0 0% 100%;
     /* 成功色：绿色 */
@@ -57,6 +57,23 @@ All colors MUST be HSL.
     --sidebar-ring: 217 91% 60%;
   }
 
+  /* 女性主题色 */
+  :root[data-gender="female"] {
+    /* 主色调：淡粉色 */
+    --primary: 340 82% 75%;
+    --primary-foreground: 0 0% 100%;
+    --secondary-foreground: 340 82% 75%;
+    --accent-foreground: 340 82% 75%;
+    --ring: 340 82% 65%;
+    /* 侧边栏颜色 */
+    --sidebar-primary: 340 82% 75%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent-foreground: 340 82% 75%;
+    --sidebar-ring: 340 82% 75%;
+    /* 图表颜色 */
+    --chart-1: 340 82% 65%;
+  }
+
   .dark {
     --background: 222 47% 11%;
     --foreground: 0 0% 95%;
@@ -81,6 +98,34 @@ All colors MUST be HSL.
     --border: 215 25% 20%;
     --input: 215 25% 20%;
     --ring: 215 58% 50%;
+    --chart-1: 215 58% 50%;
+    --chart-2: 165 100% 45%;
+    --chart-3: 36 100% 55%;
+    --chart-4: 280 65% 65%;
+    --chart-5: 340 75% 60%;
+    --sidebar-background: 222 47% 11%;
+    --sidebar-foreground: 0 0% 95%;
+    --sidebar-primary: 217 91% 60%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 217 33% 17%;
+    --sidebar-accent-foreground: 0 0% 95%;
+    --sidebar-border: 215 25% 20%;
+    --sidebar-ring: 217 91% 60%;
+  }
+
+  /* 暗色模式女性主题 */
+  .dark[data-gender="female"] {
+    --primary: 340 82% 75%;
+    --primary-foreground: 0 0% 100%;
+    --secondary-foreground: 340 82% 75%;
+    --accent-foreground: 340 82% 75%;
+    --ring: 340 82% 65%;
+    --sidebar-primary: 340 82% 75%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent-foreground: 340 82% 75%;
+    --sidebar-ring: 340 82% 75%;
+    --chart-1: 340 82% 65%;
+  }
     --chart-1: 217 91% 60%;
     --chart-2: 142 76% 36%;
     --chart-3: 45 93% 47%;

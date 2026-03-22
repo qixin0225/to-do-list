@@ -17,7 +17,7 @@ interface TaskItemProps {
 const priorityBgConfig: Record<TaskPriority, string> = {
   high: 'bg-gradient-to-r from-red-50 to-red-100 border-red-200 hover:border-red-300 hover:shadow-md',
   medium: 'bg-gradient-to-r from-amber-50 to-amber-100 border-amber-200 hover:border-amber-300 hover:shadow-md',
-  low: 'bg-gradient-to-r from-slate-50 to-slate-100 border-slate-200 hover:border-slate-300 hover:shadow-md',
+  low: 'bg-gradient-to-r from-slate-100 to-slate-200 border-slate-300 hover:border-slate-400 hover:shadow-md',
 };
 
 export function TaskItem({ task, onToggleComplete, onEdit, onDelete }: TaskItemProps) {
